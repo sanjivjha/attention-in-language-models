@@ -1,4 +1,4 @@
-"""Recompute every derived number printed in Where the Weight Goes (run before each build).
+"""Recompute every derived number printed in Attention in Language Models: Where the Weight Goes (run before each build).
 Config values are copied from each model's published config.json; code/check_configs.py
 re-reads them from Hugging Face."""
 import math
@@ -39,8 +39,6 @@ chk("score entries per head 128K (bn)", round(S * S / 1e9, 1), 17.2)
 chk("score entries 8K per head (M)", round(8192 ** 2 / 1e6, 1), 67.1)
 ml = 3 * math.exp(-3) + 1
 chk("online softmax merge toy", round(ml, 3), 1.149)
-# toy tiling: S=8192 tile 128 -> 64 blocks
-chk("tiles per row 8192/128", 8192 / 128, 64)
 
 # ---- Ch 5 fewer tokens
 chk("gptoss sliding layers", 36 // 2, 18)
@@ -159,7 +157,6 @@ for k, b in t72.items():
     chk(f"T7.2 {k} GiB", round(b*S/GiB, 1), want_gib[k])
 chk("T7.2 gpt-oss window layers MiB", 18*128*1024*2/MiB, 4.5)
 chk("T7.2 Qwen3-Next states MiB", 36*524288*2/MiB, 36)
-chk("T7.2 largest/smallest > 26", t72["L8B BF16"]/t72["V4-Pro"] > 26, True)
 M = 1048576
 v4_1m = 30*(M//4)*(576 + 64) + 31*(M//128)*576
 gqa8 = 2*8*128*2*61*M
@@ -169,4 +166,40 @@ chk("V4 share of GQA-8 (%)", round(v4_1m/gqa8*100, 1), 2.0)
 chk("40 GiB / L8B BF16 contexts", int(40 // 16), 2)
 chk("40 GiB / L8B FP8 contexts", int(40 // 8), 5)
 chk("40 GiB / V4-Pro contexts > 60", 40*GiB/(t72["V4-Pro"]*S) > 60, True)
+# ---- Close-for-Leanpub edition (20 Dec 2026): new and changed numbers
+GB = 1e9
+# Ch 3: decode read time, Llama-3.1-8B BF16 at 131,072 tokens, H100 SXM 3.35 TB/s
+cache_b = 2*8*128*2*32*131072
+chk("L8B cache GB", round(cache_b/GB, 1), 17.2)
+chk("L8B cache read ms", round(cache_b/3.35e12*1e3, 1), 5.1)
+w_b = 8.03e9*2
+chk("L8B weights GB", round(w_b/GB, 1), 16.1)
+chk("L8B weights read ms", round(w_b/3.35e12*1e3, 1), 4.8)
+chk("decode read ms total", round((cache_b+w_b)/3.35e12*1e3, 1), 9.9)
+chk("tokens/s ceiling ~100", round(1/((cache_b+w_b)/3.35e12), -1), 100)
+chk("L8B cache 8K GiB", 2*8*128*2*32*8192/GiB, 1)
+chk("L8B cache 8K read ms", round(2*8*128*2*32*8192/3.35e12*1e3, 1), 0.3)
+# Ch 4: V4.1-Flash cross-layer sharing (config kv_source/index_source; report 890 B/token)
+kv_src, idx_src, csa2_layers = [2, 8, 14, 20], [2, 8, 14, 20, 24, 28, 32, 36], 40 - 2
+chk("V4.1 storing layers", len(kv_src), 4)
+chk("V4.1 CSA2 layers", csa2_layers, 38)
+chk("V4.1 indexer layers", len(idx_src), 8)
+chk("V4.1 about one in ten store", round(csa2_layers/len(kv_src)), 10)
+chk("V4-Flash 3514 B / 890 B ~ 4", round(3514/890), 4)
+# MiniMax M4: one 256-wide key=value vector vs M3 GQA 2x4x128
+chk("M4 entry vs M3 (quarter)", (2*4*128)/256, 4)
+# Ch 5: Gemma 4 window reach
+chk("Gemma4 reach 50x1024", 50*1024, 51200)
+# Ch 7, Table 7.2: Gemma 4 and V4.1-Flash at 131,072
+g_glob = 2*4*512*2*10
+chk("Gemma4 global KiB/token", g_glob/KiB, 80)
+chk("Gemma4 global GiB", g_glob*S/GiB, 10)
+g_win = 50*1024*2*16*256*2
+chk("Gemma4 window GiB", round(g_win/GiB, 2), 0.78)
+chk("Gemma4 total GiB", round((g_glob*S+g_win)/GiB, 1), 10.8)
+chk("Gemma4 global share >90% at 262144", g_glob*262144/(g_glob*262144+g_win) > 0.9, True)
+chk("V4.1 KiB/token", round(890/KiB, 2), 0.87)
+chk("V4.1 GiB at 131072", round(890*S/GiB, 2), 0.11)
+chk("T7.2 largest/smallest > 140", t72["L8B BF16"]/890 > 140, True)
+chk("40 GiB / V4.1 contexts > 300", 40*GiB/(890*S) > 300, True)
 print(len(R), "checks;", "BAD:", BAD); assert not BAD

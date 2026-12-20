@@ -15,12 +15,13 @@ EXPECT = {
     "08_ch05.md": ["[16, 4, 7]", "torch.Size([1, 16, 8]) True"],
     "09_ch06.md": ["16 True"],
     "10_ch07.md": [
-        "Llama-3.1-8B    GQA 32/8",
-        "DeepSeek-V3.2   MLA, latent 512 + rope 64; indexer picks 2048",
-        "gpt-oss-120b    GQA 64/8; window 128 in 18 of 36 layers",
-        "Gemma-4-31B     GQA 32/16; window 1024 in 50 of 60 layers",
-        "DeepSeek-V4-Pro MQA 128/1; window 128; merge [4, 128] tokens per entry; indexer picks 1024",
-        "Qwen4-35B-A3B   GQA 16/2; indexer picks 2048; linear layers, 1 in 4 full",
+        "Llama-3.1-8B        GQA 32/8",
+        "DeepSeek-V3.2       MLA, latent 512 + rope 64; indexer picks 2048",
+        "gpt-oss-120b        GQA 64/8; window 128 in 18 of 36 layers",
+        "Gemma-4-31B         GQA 32/16; window 1024 in 50 of 60 layers",
+        "DeepSeek-V4-Pro     MQA 128/1; window 128; merge [4, 128] tokens per entry; indexer picks 1024",
+        "Qwen4-35B-A3B       GQA 16/2; indexer picks 2048; linear layers, 1 in 4 full",
+        "DeepSeek-V4.1-Flash MQA 64/1; window 128; indexer picks 512; KV stored in 4 layers",
     ],
 }
 
@@ -87,7 +88,7 @@ src7 = spaces["10_ch07.md"][0][0]
 cut = src7.replace('    if c.get("kv_lora_rank"):\n        parts.append(f"MLA, latent {c[\'kv_lora_rank\']}"\n                     f" + rope {c[\'qk_rope_head_dim\']}")\n    elif kv == 1:', '    if kv == 1:')
 assert cut != src7
 out = run(cut)
-good = "DeepSeek-V3.2   MHA; indexer picks 2048" in out
+good = "DeepSeek-V3.2       MHA; indexer picks 2048" in out
 ok &= good
 print(f"{'OK ' if good else 'BAD'} variant 7.1 without MLA branch -> MHA")
 

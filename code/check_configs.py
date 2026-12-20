@@ -107,5 +107,17 @@ c = cfg("ibm-granite/granite-4.0-h-small")
 chk("Granite 4.0-H Small", "mamba / attention",
     (c["layer_types"].count("mamba"), c["layer_types"].count("attention")), (36, 4))
 
+c = cfg("deepseek-ai/DeepSeek-V4.1-Flash")
+chk("DeepSeek-V4.1-Flash", "num_hidden_layers", c["num_hidden_layers"], 40)
+chk("DeepSeek-V4.1-Flash", "kv_source_layer_ids", c["kv_source_layer_ids"], [2, 8, 14, 20])
+chk("DeepSeek-V4.1-Flash", "index_source_layer_ids (count)", len(c["index_source_layer_ids"]), 8)
+chk("DeepSeek-V4.1-Flash", "index_topk", c["index_topk"], 512)
+chk("DeepSeek-V4.1-Flash", "heads q/kv", (c["num_attention_heads"], c["num_key_value_heads"]), (64, 1))
+chk("DeepSeek-V4.1-Flash", "sliding_window", c["sliding_window"], 128)
+
+c = cfg("moonshotai/Kimi-K3.1-Pro")
+la = c["linear_attn_config"]
+chk("Kimi K3.1 Pro", "KDA / MLA layers", (len(la["kda_layers"]), len(la["full_attn_layers"])), (69, 24))
+
 print(len(BAD), "mismatches")
 sys.exit(1 if BAD else 0)

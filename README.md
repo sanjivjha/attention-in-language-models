@@ -1,16 +1,16 @@
-# Where the Weight Goes: companion code
+# Attention in Language Models: companion code
 
-Companion code for *Where the Weight Goes* by Sanjiv Kumar Jha (Step by Step series, 2026). Every number and figure in the book is printed by a script here.
+Companion code for *Attention in Language Models: Where the Weight Goes* by Sanjiv Kumar Jha (Step by Step series, 2026). Every derived number in the book is recomputed by a script here, and every model configuration value is re-read from its published source.
 
 ## Run it
 
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python code/get_data.py      # if the book uses downloaded data; data is not shipped
-python code/ch01.py          # one script per chapter
+python code/verify_numbers.py    # recomputes every derived number in the book (137 checks)
+python code/check_configs.py     # re-reads the model configs from Hugging Face (needs network)
 ```
 
-The notebooks in `notebooks/` mirror the scripts. CPU is enough unless a notebook says otherwise.
+`code/test_listings.py` runs every Python listing in the book and checks what each prints. It reads the chapter files of the manuscript, so it runs from the book folder, not from this repo alone; the listings themselves are short and can be copied from the book and run on a laptop CPU.
 
-Data files are downloaded from their original publishers by `code/get_data.py` and are not redistributed here; see each source's own terms.
+No data files are needed: every number comes from published configuration files, papers and technical reports, each named where it is used in the book.
