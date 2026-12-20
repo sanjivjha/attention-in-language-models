@@ -202,4 +202,12 @@ chk("V4.1 KiB/token", round(890/KiB, 2), 0.87)
 chk("V4.1 GiB at 131072", round(890*S/GiB, 2), 0.11)
 chk("T7.2 largest/smallest > 140", t72["L8B BF16"]/890 > 140, True)
 chk("40 GiB / V4.1 contexts > 300", 40*GiB/(890*S) > 300, True)
+# MiniMax M4 (no public config): constants from the MSA2 paper (arXiv 2612.07395) and the M4 report (arXiv 2612.11484)
+m4_layers, m4_q, m4_kv, m4_w, m4_blk, m4_top = 68, 128, 1, 256, 16, 128
+chk("M4 entry numbers per token per layer", m4_kv*m4_w, 256)
+chk("M4 value dims (non-rotary)", 192, 256-64)
+chk("M4 selected tokens", m4_blk*m4_top, 2048)
+chk("M4 main KV per token KiB (BF16)", m4_layers*m4_w*2/KiB, 34)
+# V4.1-Flash candidate pool (config candidate_topk_blocks x candidate_block_size)
+chk("V4.1 candidate pool", 2048*8, 16384)
 print(len(R), "checks;", "BAD:", BAD); assert not BAD

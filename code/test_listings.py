@@ -21,7 +21,7 @@ EXPECT = {
         "Gemma-4-31B         GQA 32/16; window 1024 in 50 of 60 layers",
         "DeepSeek-V4-Pro     MQA 128/1; window 128; merge [4, 128] tokens per entry; indexer picks 1024",
         "Qwen4-35B-A3B       GQA 16/2; indexer picks 2048; linear layers, 1 in 4 full",
-        "DeepSeek-V4.1-Flash MQA 64/1; window 128; indexer picks 512; KV stored in 4 layers",
+        "DeepSeek-V4.1-Flash MQA 64/1; window 128; merge [2] tokens per entry; indexer picks 512; KV stored in 4 layers",
     ],
 }
 

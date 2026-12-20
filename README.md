@@ -7,7 +7,7 @@ Companion code for *Attention in Language Models: Where the Weight Goes* by Sanj
 ```bash
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python code/verify_numbers.py    # recomputes every derived number in the book (137 checks)
+python code/verify_numbers.py    # recomputes every derived number in the book (142 checks)
 python code/check_configs.py     # re-reads the model configs from Hugging Face (needs network)
 ```
 

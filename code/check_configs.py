@@ -119,5 +119,13 @@ c = cfg("moonshotai/Kimi-K3.1-Pro")
 la = c["linear_attn_config"]
 chk("Kimi K3.1 Pro", "KDA / MLA layers", (len(la["kda_layers"]), len(la["full_attn_layers"])), (69, 24))
 
+for repo, shared, layers in [("google/gemma-4-E2B-it", 20, 35), ("google/gemma-4-E4B-it", 18, 42)]:
+    c = cfg(repo)
+    chk(repo.split("/")[1], "num_kv_shared_layers / layers", (c["num_kv_shared_layers"], c["num_hidden_layers"]), (shared, layers))
+c = cfg("deepseek-ai/DeepSeek-V4.1-Flash")
+chk("DeepSeek-V4.1-Flash", "candidate pool blocks x size", (c["candidate_topk_blocks"], c["candidate_block_size"]), (2048, 8))
+r = c["compress_ratios"][:40]
+chk("DeepSeek-V4.1-Flash", "ratio-2 / ratio-1 layers", (r.count(2), r.count(1)), (18, 20))
+
 print(len(BAD), "mismatches")
 sys.exit(1 if BAD else 0)
